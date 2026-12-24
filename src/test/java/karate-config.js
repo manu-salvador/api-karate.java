@@ -1,5 +1,5 @@
 function fn() {
-  var EnvConfig = Java.type('payments.support.EnvConfig');
+  var EnvConfig = Java.type('payments.config.EnvConfig');
   var env = karate.env || EnvConfig.DEFAULT_ENVIRONMENT;
   var settings = EnvConfig.load(env);
 

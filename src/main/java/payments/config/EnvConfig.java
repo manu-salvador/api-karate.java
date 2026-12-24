@@ -1,4 +1,4 @@
-package payments.support;
+package payments.config;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
