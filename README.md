@@ -31,8 +31,8 @@ En Linux o macOS, usar `./mvnw`.
 
 | Objetivo | Comando |
 |---|---|
-| Smoke en INT (por defecto) | `.\mvnw.cmd test` |
-| Smoke en UAT | `.\mvnw.cmd test "-Dkarate.env=uat"` |
+| Smoke en UAT (por defecto) | `.\mvnw.cmd test` |
+| Smoke en INT | `.\mvnw.cmd test "-Dkarate.env=int"` |
 | Levantar Kafka | `docker compose up -d --wait kafka` |
 | Regresión (necesita Kafka y Stripe CLI) | `.\mvnw.cmd test -Pregression` |
 | Pago QR manual | `.\mvnw.cmd test "-Dtest=ManualRun"` |
@@ -69,8 +69,8 @@ El workflow [`tests.yml`](.github/workflows/tests.yml) corre en GitHub Actions:
 
 | Evento | Suite | Ambiente |
 |---|---|---|
-| Pull Request a `dev` o `main` | Smoke | INT |
-| Push a `dev` o `main`, y todos los lunes | Regresión | INT |
+| Pull Request a `dev` o `main` | Smoke | UAT |
+| Push a `dev` o `main`, y todos los lunes | Regresión | UAT |
 | Ejecución manual | A elección | A elección |
 
 Los reportes de Allure y Karate se guardan como artifact aunque fallen los tests. Salvo en los Pull Requests, el de Allure se publica con su historial en [GitHub Pages](https://manu-salvador.github.io/api-karate.java/).

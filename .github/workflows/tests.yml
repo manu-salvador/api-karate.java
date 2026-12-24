@@ -13,7 +13,7 @@ on:
         description: Environment to test
         type: choice
         options: [int, uat]
-        default: int
+        default: uat
       suite:
         description: Suite to run
         type: choice
@@ -27,9 +27,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: ${{ inputs.environment || 'int' }}
+    environment: ${{ inputs.environment || 'uat' }}
     env:
-      TEST_ENV: ${{ inputs.environment || 'int' }}
+      TEST_ENV: ${{ inputs.environment || 'uat' }}
       # Pull requests get fast feedback; every other run covers everything.
       SUITE: ${{ inputs.suite || (github.event_name == 'pull_request' && 'smoke' || 'regression') }}
     steps:
