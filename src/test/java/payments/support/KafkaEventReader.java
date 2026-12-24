@@ -14,6 +14,7 @@ import org.apache.kafka.common.serialization.StringDeserializer;
 public final class KafkaEventReader {
 
     private static final Duration POLL = Duration.ofMillis(200);
+    private static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(30);
 
     private final String servers;
     private final String topic;
@@ -21,6 +22,10 @@ public final class KafkaEventReader {
     public KafkaEventReader(String servers, String topic) {
         this.servers = servers;
         this.topic = topic;
+    }
+
+    public List<String> waitForEvents(String paymentId, int expected) {
+        return waitForEvents(paymentId, expected, DEFAULT_TIMEOUT);
     }
 
     /** Returns the events in order once the expected number arrives, or fails after the timeout. */

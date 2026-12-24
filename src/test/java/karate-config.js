@@ -21,6 +21,7 @@ function fn() {
     stripeUrl: settings.get('STRIPE_BASE_URL'),
     mercadoPagoUrl: settings.get('MERCADOPAGO_BASE_URL'),
     kafkaServers: settings.get('KAFKA_BOOTSTRAP_SERVERS'),
-    kafkaTopic: settings.get('KAFKA_TOPIC')
+    kafkaTopic: settings.get('KAFKA_TOPIC'),
+    bridgeUrl: karate.properties['bridge.url'] // only set while the bridge is running
   };
 }

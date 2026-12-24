@@ -8,6 +8,7 @@ Suite de automatización de APIs de pago con **Java 21**, **Karate 2** y reporte
 
 - JDK 21, con `JAVA_HOME` apuntando a esa instalación
 - Docker, para levantar Kafka
+- [Stripe CLI](https://docs.stripe.com/stripe-cli), para recibir los avisos de Stripe en la regresión
 
 Maven no hace falta: el proyecto usa Maven Wrapper.
 
@@ -33,7 +34,7 @@ En Linux o macOS, usar `./mvnw`.
 | Smoke en INT (por defecto) | `.\mvnw.cmd test` |
 | Smoke en UAT | `.\mvnw.cmd test "-Dkarate.env=uat"` |
 | Levantar Kafka | `docker compose up -d --wait kafka` |
-| Regresión (necesita Kafka) | `.\mvnw.cmd test -Pregression` |
+| Regresión (necesita Kafka y Stripe CLI) | `.\mvnw.cmd test -Pregression` |
 | Pago QR manual | `.\mvnw.cmd test "-Dtest=ManualRun"` |
 | Generar y abrir Allure | `.\mvnw.cmd allure:serve` |
 
@@ -52,7 +53,9 @@ Stripe / Mercado Pago -> POST /webhooks/{proveedor} -> puente -> Kafka (payments
 - **Stripe** firma sus avisos: se valida la firma con `STRIPE_WEBHOOK_SECRET`.
 - **Mercado Pago** no firma los avisos de QR: se consulta la orden en su API y se comparan estado y monto.
 
-Con Kafka levantado y las variables `BRIDGE_PORT` y `STRIPE_WEBHOOK_SECRET` completas:
+La regresión arranca sola el puente y la Stripe CLI, y comprueba en Kafka los eventos de pagos reales de prueba. No usa `STRIPE_WEBHOOK_SECRET`: se lo pide a la Stripe CLI.
+
+Para correr el puente por separado, con Kafka levantado y las variables `BRIDGE_PORT` y `STRIPE_WEBHOOK_SECRET` completas:
 
 ```powershell
 .\mvnw.cmd compile exec:java
@@ -81,6 +84,9 @@ src/main/java/payments/
 src/test/java/
   karate-config.js     configuración común de Karate
   payments/common/     features compartidos
+  payments/stripe/     pagos, reembolsos e idempotencia
+  payments/mercadopago/ órdenes QR
+  payments/events/     eventos en Kafka, avisos repetidos y falsificados
   payments/runners/    suites smoke y regresión
   payments/support/    código Java de apoyo
 ```

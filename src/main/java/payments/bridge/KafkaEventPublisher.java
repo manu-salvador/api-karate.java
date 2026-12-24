@@ -30,6 +30,11 @@ public final class KafkaEventPublisher implements EventPublisher, AutoCloseable 
                 new StringSerializer(), new StringSerializer());
     }
 
+    /** Connects now, so the first event does not have to wait, and fails if Kafka is not available. */
+    public void connect() {
+        producer.partitionsFor(topic);
+    }
+
     @Override
     public void publish(PaymentEvent event) {
         // Messages with the same key keep the order in which they were published.
