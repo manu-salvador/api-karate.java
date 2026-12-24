@@ -6,7 +6,13 @@ function fn() {
   karate.configure('connectTimeout', 10000);
   karate.configure('readTimeout', 30000);
   // Keep credentials out of the logs and the reports.
-  karate.configure('logging', { mask: { headers: ['Authorization'], replacement: '***' } });
+  karate.configure('logging', {
+    mask: {
+      headers: ['Authorization'],
+      jsonPaths: ['$.client_secret', '$.error.payment_intent.client_secret'],
+      replacement: '***'
+    }
+  });
 
   // Credentials are read by the features that need them, not here.
   return {

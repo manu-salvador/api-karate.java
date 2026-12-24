@@ -45,6 +45,8 @@ jobs:
         run: cp ".env.$TEST_ENV.example" ".env.$TEST_ENV"
 
       - name: Run tests
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
         run: |
           profile=()
           if [ "$SUITE" = "regression" ]; then profile=(-Pregression); fi
