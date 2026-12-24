@@ -1,4 +1,4 @@
-package payments.support;
+package payments.config;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -14,7 +14,7 @@ import java.util.Map;
  */
 public final class EnvConfig {
 
-    public static final String DEFAULT_ENVIRONMENT = "int";
+    public static final String DEFAULT_ENVIRONMENT = "uat";
     private static final List<String> ENVIRONMENTS = List.of("int", "uat");
 
     private final String environment;
@@ -25,7 +25,7 @@ public final class EnvConfig {
         this.values = values;
     }
 
-    /** Environment selected with -Dkarate.env, or "int" when none is given. */
+    /** Environment selected with -Dkarate.env, or "uat" when none is given. */
     public static String selectedEnvironment() {
         String selected = System.getProperty("karate.env");
         return selected == null || selected.isBlank() ? DEFAULT_ENVIRONMENT : selected;

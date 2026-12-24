@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.karatelabs.core.Runner;
 import io.karatelabs.core.SuiteResult;
 import io.qameta.allure.karate.AllureKarate;
-import payments.support.EnvConfig;
+import payments.config.EnvConfig;
 
 /** Runs the features that match the given tags and reports them to Allure. */
 final class KarateSuite {

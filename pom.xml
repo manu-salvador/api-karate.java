@@ -15,9 +15,14 @@
     <karate.version>2.1.5</karate.version>
     <allure.version>3.2.0</allure.version>
     <junit.version>6.1.3</junit.version>
+    <jackson.version>2.23.1</jackson.version>
+    <kafka.version>4.4.0</kafka.version>
+    <slf4j.version>2.0.20</slf4j.version>
 
     <!-- "test" runs the smoke suite; the "regression" profile swaps the runner. -->
     <excluded.runner>**/RegressionTest.java</excluded.runner>
+    <!-- The smoke suite does not need Docker. -->
+    <excluded.tags>kafka</excluded.tags>
   </properties>
 
   <dependencyManagement>
@@ -29,10 +34,27 @@
         <type>pom</type>
         <scope>import</scope>
       </dependency>
+      <!-- kafka-clients asks for 1.7, but Karate needs 2.x. -->
+      <dependency>
+        <groupId>org.slf4j</groupId>
+        <artifactId>slf4j-api</artifactId>
+        <version>${slf4j.version}</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 
   <dependencies>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.kafka</groupId>
+      <artifactId>kafka-clients</artifactId>
+      <version>${kafka.version}</version>
+    </dependency>
+
     <dependency>
       <groupId>io.karatelabs</groupId>
       <artifactId>karate-core</artifactId>
@@ -76,9 +98,18 @@
           <excludes>
             <exclude>${excluded.runner}</exclude>
           </excludes>
+          <excludedGroups>${excluded.tags}</excludedGroups>
           <systemPropertyVariables>
             <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
           </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.8.0</version>
+        <configuration>
+          <mainClass>payments.bridge.BridgeApplication</mainClass>
         </configuration>
       </plugin>
       <plugin>
@@ -94,6 +125,7 @@
       <id>regression</id>
       <properties>
         <excluded.runner>**/SmokeTest.java</excluded.runner>
+        <excluded.tags />
       </properties>
     </profile>
   </profiles>
