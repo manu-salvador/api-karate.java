@@ -1,0 +1,9 @@
+{
+  "id": "#regex re_.+",
+  "object": "refund",
+  "amount": "#number",
+  "currency": "usd",
+  "charge": "#regex ch_.+",
+  "payment_intent": "#regex pi_.+",
+  "status": "succeeded"
+}
