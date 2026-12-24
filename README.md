@@ -33,7 +33,10 @@ En Linux o macOS, usar `./mvnw`.
 | Smoke en INT (por defecto) | `.\mvnw.cmd test` |
 | Smoke en UAT | `.\mvnw.cmd test "-Dkarate.env=uat"` |
 | Regresión | `.\mvnw.cmd test -Pregression` |
+| Pago QR manual | `.\mvnw.cmd test "-Dtest=ManualRun"` |
 | Generar y abrir Allure | `.\mvnw.cmd allure:serve` |
+
+Mercado Pago solo completa los pagos con QR desde su app, por eso esa prueba no corre en CI. El comando muestra el link de un QR: hay que escanearlo y pagarlo con la app, usando la cuenta **compradora de prueba**. Después, la prueba verifica el pago y lo reembolsa.
 
 Karate también genera su propio reporte en `target/karate-reports/karate-summary.html`.
 
