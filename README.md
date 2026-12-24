@@ -1,8 +1,14 @@
 # api-karate
 
-Suite de automatización de APIs de pago con **Java 21**, **Karate 2** y reportes **Allure**.
+[![API tests](https://github.com/manu-salvador/api-karate.java/actions/workflows/tests.yml/badge.svg?branch=dev)](https://github.com/manu-salvador/api-karate.java/actions/workflows/tests.yml)
 
-> En construcción: hoy incluye la base del proyecto y la configuración de ambientes. Las pruebas se agregan por etapas, cada una en su rama.
+Suite de automatización de APIs de pago con **Java 21**, **Karate 2**, **Kafka** y reportes **Allure**.
+
+- **Mercado Pago:** órdenes QR, cancelación, idempotencia y errores.
+- **Stripe:** pagos aprobados y rechazados, reembolsos totales y parciales, e idempotencia.
+- **Kafka:** cada cambio de un pago se publica una sola vez y desde un origen verificado.
+
+[Último reporte](https://manu-salvador.github.io/api-karate.java/) · [Estrategia de pruebas](docs/test-strategy.md)
 
 ## Requisitos
 
@@ -79,14 +85,14 @@ Los reportes de Allure y Karate se guardan como artifact aunque fallen los tests
 
 ```
 src/main/java/payments/
-  bridge/              puente de webhooks a Kafka
-  config/              lectura de la configuración de cada ambiente
+  bridge/               puente de webhooks a Kafka
+  config/               lectura de la configuración de cada ambiente
 src/test/java/
-  karate-config.js     configuración común de Karate
-  payments/common/     features compartidos
-  payments/stripe/     pagos, reembolsos e idempotencia
+  karate-config.js      configuración común de Karate
+  payments/common/      features compartidos
+  payments/stripe/      pagos, reembolsos e idempotencia
   payments/mercadopago/ órdenes QR
-  payments/events/     eventos en Kafka, avisos repetidos y falsificados
-  payments/runners/    suites smoke y regresión
-  payments/support/    código Java de apoyo
+  payments/events/      eventos en Kafka, avisos repetidos y falsificados
+  payments/runners/     suites smoke y regresión
+  payments/support/     código Java de apoyo
 ```
