@@ -1,0 +1,10 @@
+{
+  "id": "#regex pi_.+",
+  "object": "payment_intent",
+  "amount": "#number",
+  "amount_received": "#number",
+  "currency": "usd",
+  "livemode": false,
+  "latest_charge": "#regex ch_.+",
+  "status": "#string"
+}
