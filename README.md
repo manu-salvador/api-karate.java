@@ -1,0 +1,48 @@
+# api-karate
+
+Suite de automatización de APIs de pago con **Java 21**, **Karate 2** y reportes **Allure**.
+
+> En construcción: hoy incluye la base del proyecto y la configuración de ambientes. Las pruebas se agregan por etapas, cada una en su rama.
+
+## Requisitos
+
+- JDK 21, con `JAVA_HOME` apuntando a esa instalación
+- Docker, para levantar Kafka
+
+Maven no hace falta: el proyecto usa Maven Wrapper.
+
+## Configuración
+
+Hay dos ambientes, `int` y `uat`. Copiar el ejemplo de cada uno y completar **solo credenciales de prueba**:
+
+```powershell
+Copy-Item .env.int.example .env.int
+Copy-Item .env.uat.example .env.uat
+```
+
+Los `.env.int` y `.env.uat` no se versionan. Las variables de entorno del sistema tienen prioridad sobre el archivo.
+
+Ambos ambientes apuntan a los mismos endpoints de prueba de los proveedores. Cambian las credenciales y el tópico de Kafka.
+
+## Ejecución
+
+En Linux o macOS, usar `./mvnw`.
+
+| Objetivo | Comando |
+|---|---|
+| Smoke en INT (por defecto) | `.\mvnw.cmd test` |
+| Smoke en UAT | `.\mvnw.cmd test "-Dkarate.env=uat"` |
+| Regresión | `.\mvnw.cmd test -Pregression` |
+| Generar y abrir Allure | `.\mvnw.cmd allure:serve` |
+
+Karate también genera su propio reporte en `target/karate-reports/karate-summary.html`.
+
+## Estructura
+
+```
+src/test/java/
+  karate-config.js     configuración común de Karate
+  payments/common/     features compartidos
+  payments/runners/    suites smoke y regresión
+  payments/support/    código Java de apoyo
+```

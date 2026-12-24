@@ -1,0 +1,17 @@
+# Build and reports
+target/
+.allure/
+
+# Local environments: only the .example files are versioned
+.env*
+!.env.*.example
+
+# IDE and OS
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
