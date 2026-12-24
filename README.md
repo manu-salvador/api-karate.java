@@ -37,6 +37,18 @@ En Linux o macOS, usar `./mvnw`.
 
 Karate también genera su propio reporte en `target/karate-reports/karate-summary.html`.
 
+## Integración continua
+
+El workflow [`tests.yml`](.github/workflows/tests.yml) corre en GitHub Actions:
+
+| Evento | Suite | Ambiente |
+|---|---|---|
+| Pull Request a `dev` o `main` | Smoke | INT |
+| Push a `dev` o `main`, y todos los lunes | Regresión | INT |
+| Ejecución manual | A elección | A elección |
+
+Los reportes de Allure y Karate se guardan como artifact aunque fallen los tests. Salvo en los Pull Requests, el de Allure se publica con su historial en [GitHub Pages](https://manu-salvador.github.io/api-karate.java/).
+
 ## Estructura
 
 ```

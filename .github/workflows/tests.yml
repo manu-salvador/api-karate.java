@@ -1,0 +1,104 @@
+name: API tests
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+  schedule:
+    - cron: "0 9 * * 1" # Mondays, 06:00 in Argentina
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to test
+        type: choice
+        options: [int, uat]
+        default: int
+      suite:
+        description: Suite to run
+        type: choice
+        options: [smoke, regression]
+        default: regression
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.environment || 'int' }}
+    env:
+      TEST_ENV: ${{ inputs.environment || 'int' }}
+      # Pull requests get fast feedback; every other run covers everything.
+      SUITE: ${{ inputs.suite || (github.event_name == 'pull_request' && 'smoke' || 'regression') }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Prepare environment file
+        run: cp ".env.$TEST_ENV.example" ".env.$TEST_ENV"
+
+      - name: Run tests
+        run: |
+          profile=()
+          if [ "$SUITE" = "regression" ]; then profile=(-Pregression); fi
+          ./mvnw -B -ntp test "${profile[@]}" "-Dkarate.env=$TEST_ENV"
+
+      # The report matters most when a test fails, so these steps always run.
+      - name: Restore Allure history
+        if: ${{ !cancelled() }}
+        uses: actions/cache/restore@v6
+        with:
+          path: .allure/history
+          key: allure-history-${{ env.TEST_ENV }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: allure-history-${{ env.TEST_ENV }}-
+
+      - name: Generate Allure report
+        if: ${{ !cancelled() }}
+        run: ./mvnw -B -ntp allure:report
+
+      - name: Save Allure history
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        uses: actions/cache/save@v6
+        with:
+          path: .allure/history
+          key: allure-history-${{ env.TEST_ENV }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Upload reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-${{ env.TEST_ENV }}-${{ env.SUITE }}
+          path: |
+            target/site/allure-maven-plugin
+            target/karate-reports
+          retention-days: 14
+
+      - name: Package report for GitHub Pages
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: target/site/allure-maven-plugin
+
+  publish-report:
+    needs: test
+    # Publish failed runs too, but never the ones from pull requests.
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
