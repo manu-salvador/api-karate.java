@@ -48,6 +48,21 @@ jobs:
         if: ${{ env.SUITE == 'regression' }}
         run: docker compose up -d --wait kafka
 
+      # It brings the notifications of the test payments to this machine.
+      - name: Install Stripe CLI
+        if: ${{ env.SUITE == 'regression' }}
+        env:
+          VERSION: 1.57.0
+          SHA256: 6928521fa1cdffa49948c4aafc56283642b0d8b822ce75db1023686dc6a22458
+        run: |
+          file="stripe_${VERSION}_linux_x86_64.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO --retry 3 "https://github.com/stripe/stripe-cli/releases/download/v${VERSION}/${file}"
+          echo "${SHA256}  ${file}" | sha256sum --check
+          mkdir stripe-cli
+          tar -xzf "$file" -C stripe-cli stripe
+          echo "$RUNNER_TEMP/stripe-cli" >> "$GITHUB_PATH"
+
       - name: Run tests
         env:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
@@ -86,6 +101,7 @@ jobs:
           path: |
             target/site/allure-maven-plugin
             target/karate-reports
+            target/stripe-cli.log
           retention-days: 14
 
       - name: Package report for GitHub Pages
