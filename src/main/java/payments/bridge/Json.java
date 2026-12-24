@@ -20,6 +20,14 @@ final class Json {
         }
     }
 
+    static String write(Object value) {
+        try {
+            return MAPPER.writeValueAsString(value);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Could not write " + value.getClass().getSimpleName(), e);
+        }
+    }
+
     /** Returns a mandatory text field, or fails naming it. */
     static String text(JsonNode node, String field) {
         JsonNode value = node.path(field);

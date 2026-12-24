@@ -44,6 +44,10 @@ jobs:
       - name: Prepare environment file
         run: cp ".env.$TEST_ENV.example" ".env.$TEST_ENV"
 
+      - name: Start Kafka
+        if: ${{ env.SUITE == 'regression' }}
+        run: docker compose up -d --wait kafka
+
       - name: Run tests
         env:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}

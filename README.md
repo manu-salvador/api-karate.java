@@ -32,13 +32,33 @@ En Linux o macOS, usar `./mvnw`.
 |---|---|
 | Smoke en INT (por defecto) | `.\mvnw.cmd test` |
 | Smoke en UAT | `.\mvnw.cmd test "-Dkarate.env=uat"` |
-| Regresión | `.\mvnw.cmd test -Pregression` |
+| Levantar Kafka | `docker compose up -d --wait kafka` |
+| Regresión (necesita Kafka) | `.\mvnw.cmd test -Pregression` |
 | Pago QR manual | `.\mvnw.cmd test "-Dtest=ManualRun"` |
 | Generar y abrir Allure | `.\mvnw.cmd allure:serve` |
 
 Mercado Pago solo completa los pagos con QR desde su app, por eso esa prueba no corre en CI. El comando muestra el link de un QR: hay que escanearlo y pagarlo con la app, usando la cuenta **compradora de prueba**. Después, la prueba verifica el pago y lo reembolsa.
 
 Karate también genera su propio reporte en `target/karate-reports/karate-summary.html`.
+
+## Puente de webhooks
+
+Los proveedores avisan los cambios de un pago por HTTP. El puente recibe esos avisos, comprueba que sean auténticos, descarta los repetidos y publica en Kafka un evento con el mismo formato para todos:
+
+```
+Stripe / Mercado Pago -> POST /webhooks/{proveedor} -> puente -> Kafka (payments.<ambiente>)
+```
+
+- **Stripe** firma sus avisos: se valida la firma con `STRIPE_WEBHOOK_SECRET`.
+- **Mercado Pago** no firma los avisos de QR: se consulta la orden en su API y se comparan estado y monto.
+
+Con Kafka levantado y las variables `BRIDGE_PORT` y `STRIPE_WEBHOOK_SECRET` completas:
+
+```powershell
+.\mvnw.cmd compile exec:java
+```
+
+Si Kafka no confirma un evento, el puente responde `503` para que el proveedor reintente.
 
 ## Integración continua
 
@@ -55,6 +75,9 @@ Los reportes de Allure y Karate se guardan como artifact aunque fallen los tests
 ## Estructura
 
 ```
+src/main/java/payments/
+  bridge/              puente de webhooks a Kafka
+  config/              lectura de la configuración de cada ambiente
 src/test/java/
   karate-config.js     configuración común de Karate
   payments/common/     features compartidos
