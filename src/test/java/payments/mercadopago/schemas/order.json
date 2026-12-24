@@ -1,0 +1,14 @@
+{
+  "id": "#regex ORDTST.+",
+  "type": "qr",
+  "external_reference": "#string",
+  "total_amount": "#regex [0-9]+\\.[0-9]{2}",
+  "currency": "ARS",
+  "country_code": "ARG",
+  "status": "#string",
+  "status_detail": "#string",
+  "config": { "qr": { "external_pos_id": "#string", "mode": "#regex static|dynamic|hybrid" } },
+  "transactions": {
+    "payments": [{ "id": "#regex PAY.+", "amount": "#string", "status": "#string", "status_detail": "#string" }]
+  }
+}
